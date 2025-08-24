@@ -1,97 +1,114 @@
-## Depth Pro: Sharp Monocular Metric Depth in Less Than a Second
+# Depth Pro Docker Repository
 
-This software project accompanies the research paper:
-**[Depth Pro: Sharp Monocular Metric Depth in Less Than a Second](https://arxiv.org/abs/2410.02073)**, 
-*Aleksei Bochkovskii, Amaël Delaunoy, Hugo Germain, Marcel Santos, Yichao Zhou, Stephan R. Richter, and Vladlen Koltun*.
+This repository provides a Docker-based solution for running Apple's Depth Pro model for monocular depth estimation.
 
-![](data/depth-pro-teaser.jpg)
+## 📁 Repository Structure
 
-We present a foundation model for zero-shot metric monocular depth estimation. Our model, Depth Pro, synthesizes high-resolution depth maps with unparalleled sharpness and high-frequency details. The predictions are metric, with absolute scale, without relying on the availability of metadata such as camera intrinsics. And the model is fast, producing a 2.25-megapixel depth map in 0.3 seconds on a standard GPU. These characteristics are enabled by a number of technical contributions, including an efficient multi-scale vision transformer for dense prediction, a training protocol that combines real and synthetic datasets to achieve high metric accuracy alongside fine boundary tracing, dedicated evaluation metrics for boundary accuracy in estimated depth maps, and state-of-the-art focal length estimation from a single image.
+```
+├── dockers/           # Docker-related files
+│   ├── Dockerfile    # Docker image configuration
+│   ├── build.sh      # Build Docker image
+│   └── run.sh        # Start Docker container
+├── DepthPro/          # Main application folder
+│   └── run.sh        # Run inference script
+├── input/             # Input images folder
+├── output/            # Output results folder
+└── src/               # Source code
+```
 
+## 🚀 Quick Start
 
-The model in this repository is a reference implementation, which has been re-trained. Its performance is close to the model reported in the paper but does not match it exactly.
-
-## Getting Started
-
-We recommend setting up a virtual environment. Using e.g. miniconda, the `depth_pro` package can be installed via:
-
+### 1. Build Docker Image
 ```bash
-conda create -n depth-pro -y python=3.9
-conda activate depth-pro
-
-pip install -e .
+cd dockers
+chmod +x build.sh
+./build.sh
 ```
 
-To download pretrained checkpoints follow the code snippet below:
+### 2. Start Container
 ```bash
-source get_pretrained_models.sh   # Files will be downloaded to `checkpoints` directory.
+chmod +x run.sh
+./run.sh
 ```
 
-### Running from commandline
-
-We provide a helper script to directly run the model on a single image:
+### 3. Run Inference
+Inside the container:
 ```bash
-# Run prediction on a single image:
-depth-pro-run -i ./data/example.jpg
-# Run `depth-pro-run -h` for available options.
+cd /app/DepthPro
+chmod +x run.sh
+./run.sh DepthPro /app/input /app/output
 ```
 
-### Running from python
+## 📋 Usage
 
-```python
-from PIL import Image
-import depth_pro
-
-# Load model and preprocessing transform
-model, transform = depth_pro.create_model_and_transforms()
-model.eval()
-
-# Load and preprocess an image.
-image, _, f_px = depth_pro.load_rgb(image_path)
-image = transform(image)
-
-# Run inference.
-prediction = model.infer(image, f_px=f_px)
-depth = prediction["depth"]  # Depth in [m].
-focallength_px = prediction["focallength_px"]  # Focal length in pixels.
+### Build Image
+```bash
+cd dockers
+./build.sh
 ```
 
-
-### Evaluation (boundary metrics) 
-
-Our boundary metrics can be found under `eval/boundary_metrics.py` and used as follows:
-
-```python
-# for a depth-based dataset
-boundary_f1 = SI_boundary_F1(predicted_depth, target_depth)
-
-# for a mask-based dataset (image matting / segmentation) 
-boundary_recall = SI_boundary_Recall(predicted_depth, target_mask)
+### Start Container
+```bash
+cd dockers
+./run.sh
 ```
 
+### Run Inference
+```bash
+# Inside container
+./run.sh <model> </path/to/input> </path/to/output>
 
-## Citation
-
-If you find our work useful, please cite the following paper:
-
-```bibtex
-@inproceedings{Bochkovskii2024:arxiv,
-  author     = {Aleksei Bochkovskii and Ama\"{e}l Delaunoy and Hugo Germain and Marcel Santos and
-               Yichao Zhou and Stephan R. Richter and Vladlen Koltun},
-  title      = {Depth Pro: Sharp Monocular Metric Depth in Less Than a Second},
-  booktitle  = {International Conference on Learning Representations},
-  year       = {2025},
-  url        = {https://arxiv.org/abs/2410.02073},
-}
+# Examples:
+./run.sh DepthPro /app/input /app/output
+./run.sh DepthPro /app/input/single_image.jpg /app/output
 ```
 
-## License
-This sample code is released under the [LICENSE](LICENSE) terms.
+## 🔧 Available Models
 
-The model weights are released under the [LICENSE](LICENSE) terms.
+- **DepthPro**: Apple's Depth Pro model for monocular depth estimation
 
-## Acknowledgements
+## 📊 Output
 
-Our codebase is built using multiple opensource contributions, please see [Acknowledgements](ACKNOWLEDGEMENTS.md) for more details.
+For each input image, you'll get:
+- `image_name.npz` - Raw depth data (NumPy format)
+- `image_name.jpg` - Color-mapped depth visualization
 
-Please check the paper for a complete list of references and datasets used in this work.
+## 🐳 Docker Commands
+
+### Build
+```bash
+docker build -t depth-pro:latest .
+```
+
+### Run
+```bash
+docker run -it --rm \
+    -v $(pwd)/../DepthPro:/app/DepthPro \
+    -v $(pwd)/../input:/app/input \
+    -v $(pwd)/../output:/app/output \
+    depth-pro:latest
+```
+
+## 📝 Notes
+
+- Input images are mounted from `../input/`
+- Output results are saved to `../output/`
+- The model automatically downloads during build (~1.8GB)
+- Supports JPG, PNG, BMP image formats
+
+## 🆘 Troubleshooting
+
+### Check if image exists
+```bash
+docker images | grep depth-pro
+```
+
+### Rebuild if needed
+```bash
+cd dockers
+./build.sh
+```
+
+## 📄 License
+
+This project is based on Apple's Depth Pro research implementation.
