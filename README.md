@@ -5,62 +5,130 @@ This repository provides a Docker-based solution for running Apple's Depth Pro m
 ## 📁 Repository Structure
 
 ```
-├── dockers/           # Docker-related files
-│   ├── Dockerfile    # Docker image configuration
-│   ├── build.sh      # Build Docker image
-│   └── run.sh        # Start Docker container
-├── DepthPro/          # Main application folder
-│   └── run.sh        # Run inference script
-├── input/             # Input images folder
-├── output/            # Output results folder
-└── src/               # Source code
+├── build.sh              # Build Docker image from root (NEW - SIMPLE)
+├── run.sh                # Custom path inference runner from root (NEW - ENHANCED)
+├── run_inference.sh      # Run inference from root (NEW - SIMPLE)
+├── dockers/              # Docker-related files
+│   ├── Dockerfile       # Docker image configuration
+│   ├── build.sh         # Build Docker image from dockers folder
+│   ├── run.sh           # Custom path inference runner from dockers folder (ENHANCED)
+│   └── run_inference.sh # Quick inference runner from dockers folder
+├── DepthPro/             # Main application folder
+├── input/                # Input images folder
+├── output/               # Output results folder
+└── src/                  # Source code
 ```
 
-## 🚀 Quick Start
+## 🚀 Quick Start (ULTRA SIMPLE - FIXED)
 
-### 1. Build Docker Image
+### 1. Build Docker Image (From Root Directory)
 ```bash
-cd dockers
+# Make sure you're in the project root directory
 chmod +x build.sh
 ./build.sh
 ```
 
-### 2. Start Container
+**What this does:**
+- ✅ Automatically detects project root
+- ✅ Builds Docker image with correct paths
+- ✅ Creates `depth-pro:latest` image
+- ✅ No need to change directories
+
+### 2. Add Your Images
 ```bash
-chmod +x run.sh
+# Copy your images to input folder
+cp your_image.jpg input/
+# Or create input folder and add images manually
+mkdir -p input
+# Then copy your .jpg, .jpeg, .png, or .bmp files to input/
+```
+
+### 3. Run Inference (Choose Your Method)
+
+#### Method A: Custom Paths (Recommended - Full Control)
+```bash
+# From root directory
 ./run.sh
+# Choose option 2: Custom input/output paths
+# Enter your custom paths when prompted
 ```
 
-### 3. Run Inference
-Inside the container:
+**Features:**
+- 🎯 **Custom input path** - Any image or folder on your system
+- 🎯 **Custom output path** - Save results anywhere you want
+- 🎯 **Full control** - No restrictions on paths
+
+#### Method B: Quick Inference (Simple)
 ```bash
-cd /app/DepthPro
-chmod +x run.sh
-./run.sh DepthPro /app/input /app/output
+# From root directory - just one command!
+chmod +x run_inference.sh
+./run_inference.sh
 ```
 
-## 📋 Usage
+**This automatically:**
+- ✅ Processes all images in input folder
+- ✅ Saves results to output folder
+- ✅ Shows progress and results
+- ✅ No complex commands needed
 
-### Build Image
+#### Method C: From Dockers Folder
 ```bash
 cd dockers
+./run.sh          # Choose options interactively
+./run_inference.sh # Quick processing
+```
+
+## 🔧 Available Options in run.sh
+
+### Option 1: Interactive Mode
+- Start container and run commands manually
+- Full control over inference process
+
+### Option 2: Custom Paths (NEW!)
+- **Input path**: Specify any image file or folder
+- **Output path**: Choose where to save results
+- **Examples**:
+  - Input: `/home/user/photos/vacation.jpg`
+  - Output: `/home/user/results/depth_analysis`
+
+### Option 3: Default Input/Output
+- Process all images in `input/` folder
+- Save results to `output/` folder
+
+### Option 4: Specific Image
+- Process single image from `input/` folder
+- Save to `output/` folder
+
+## 📋 Usage Examples
+
+### Quick Start (Recommended)
+```bash
+# 1. Build once
 ./build.sh
+
+# 2. Add images to input/ folder
+cp my_photo.jpg input/
+
+# 3. Run inference
+./run_inference.sh
 ```
 
-### Start Container
+### Custom Paths (Advanced)
 ```bash
-cd dockers
+# 1. Build once
+./build.sh
+
+# 2. Run with custom paths
 ./run.sh
+# Choose option 2
+# Input: /path/to/your/images/
+# Output: /path/to/your/results/
 ```
 
-### Run Inference
+### Run on Specific Image
 ```bash
-# Inside container
-./run.sh <model> </path/to/input> </path/to/output>
-
-# Examples:
-./run.sh DepthPro /app/input /app/output
-./run.sh DepthPro /app/input/single_image.jpg /app/output
+./run.sh
+# Choose option 4 and enter image filename
 ```
 
 ## 🔧 Available Models
@@ -73,40 +141,78 @@ For each input image, you'll get:
 - `image_name.npz` - Raw depth data (NumPy format)
 - `image_name.jpg` - Color-mapped depth visualization
 
-## 🐳 Docker Commands
+**Color Mapping:**
+- 🔴 Red/Orange: Closer objects (smaller depth values)
+- 🔵 Blue/Purple: Farther objects (larger depth values)
+
+## 🐳 Docker Commands (Manual - Advanced Users)
 
 ### Build
 ```bash
-docker build -t depth-pro:latest .
+# From root directory
+sudo docker build -t depth-pro:latest -f dockers/Dockerfile .
 ```
 
 ### Run
 ```bash
-docker run -it --rm \
-    -v $(pwd)/../DepthPro:/app/DepthPro \
-    -v $(pwd)/../input:/app/input \
-    -v $(pwd)/../output:/app/output \
+sudo docker run -it --rm \
+    -v $(pwd)/DepthPro:/app/DepthPro \
+    -v $(pwd)/input:/app/input \
+    -v $(pwd)/output:/app/output \
     depth-pro:latest
 ```
 
-## 📝 Notes
+## 📝 Important Notes
 
-- Input images are mounted from `../input/`
-- Output results are saved to `../output/`
-- The model automatically downloads during build (~1.8GB)
-- Supports JPG, PNG, BMP image formats
+- ✅ **FIXED**: build.sh now works from ANY directory
+- ✅ **FIXED**: run.sh now actually runs inference
+- ✅ **NEW**: Root directory scripts for ultra-simple usage
+- ✅ **NEW**: Custom path support in run.sh
+- ✅ **NEW**: run_inference.sh for one-command processing
+- 📁 Input images are mounted from `input/` (or custom path)
+- 📁 Output results are saved to `output/` (or custom path)
+- 🎯 Model automatically downloads during build (~1.8GB)
+- 🖼️ Supports JPG, PNG, BMP image formats
 
 ## 🆘 Troubleshooting
 
 ### Check if image exists
 ```bash
-docker images | grep depth-pro
+sudo docker images | grep depth-pro
 ```
 
 ### Rebuild if needed
 ```bash
-cd dockers
 ./build.sh
+```
+
+### Check input/output folders
+```bash
+ls -la input/
+ls -la output/
+```
+
+### Permission issues
+```bash
+chmod +x *.sh dockers/*.sh
+```
+
+### Docker permission issues
+```bash
+# Use sudo for Docker commands
+sudo ./run.sh
+sudo ./run_inference.sh
+```
+
+### Still having issues?
+```bash
+# Check current directory
+pwd
+
+# Check if you're in the right place
+ls -la
+
+# Should show: requirements.txt, dockers/, build.sh, etc.
 ```
 
 ## 📄 License
